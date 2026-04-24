@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matthew Beattie — AI Systems Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #faf9f6;
+      --bg-warm:     #f3f0e8;
+      --bg-dark:     #1a1a18;
+      --green:       #2d5a3d;
+      --green-light: rgba(45,90,61,0.07);
+      --green-card:  #f0f5f1;
+      --amber:       #c4773a;
+      --text:        #1a1a16;
+      --text-mid:    #4a4a44;
+      --text-muted:  #8a8a82;
+      --border:      rgba(26,26,22,0.10);
+      --serif:       'DM Serif Display', Georgia, serif;
+      --sans:        'DM Sans', system-ui, sans-serif;
+      --section-pad: clamp(48px, 6vw, 96px);
+      --h-pad:       clamp(24px, 5vw, 80px);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── FADE-UP ────────────────────────────────── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(.22,.68,0,1.2),
+                  transform 0.7s cubic-bezier(.22,.68,0,1.2);
+    }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .d1 { transition-delay: 0.08s; }
+    .d2 { transition-delay: 0.18s; }
+    .d3 { transition-delay: 0.28s; }
+    .d4 { transition-delay: 0.38s; }
+    .d5 { transition-delay: 0.48s; }
+    .d6 { transition-delay: 0.58s; }
+
+    /* ─── NAV ────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      height: 62px;
+      background: rgba(250,249,246,0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 var(--h-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: box-shadow 0.3s;
+    }
+    nav.scrolled { box-shadow: 0 2px 24px rgba(0,0,0,0.06); }
+
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 16px;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+      align-items: center;
+    }
+    .nav-links a {
+      font-size: 13.5px;
+      font-weight: 400;
+      color: var(--text-mid);
+      text-decoration: none;
+      padding-bottom: 2px;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .nav-links a:hover,
+    .nav-links a.active { color: var(--green); border-color: var(--green); }
+
+    .nav-cta {
+      background: var(--green) !important;
+      color: #fff !important;
+      padding: 7px 18px;
+      border-radius: 4px;
+      border-bottom: none !important;
+      line-height: normal;
+      display: inline-flex;
+      align-items: center;
+      transition: opacity 0.2s !important;
+    }
+    .nav-cta:hover { opacity: 0.82 !important; }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span { display: block; width: 22px; height: 1.5px; background: var(--text); }
+
+    /* ─── HERO ───────────────────────────────────── */
+    #hero {
+      padding-top: 62px;
+      padding-left: var(--h-pad);
+      padding-right: var(--h-pad);
+      padding-bottom: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-inner {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 64px;
+      align-items: center;
+      padding: 60px 0 72px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-variant: small-caps;
+      color: var(--green);
+      margin-bottom: 26px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 22px;
+      height: 1px;
+      background: var(--green);
+    }
+
+    .hero-h1 {
+      font-family: var(--serif);
+      font-size: clamp(34px, 4.8vw, 64px);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      margin-bottom: 26px;
+      text-wrap: pretty;
+    }
+    .hero-h1 em {
+      font-style: italic;
+      color: var(--green);
+    }
+
+    .hero-sub {
+      font-size: clamp(14px, 1.4vw, 16px);
+      font-weight: 300;
+      color: var(--text-mid);
+      max-width: 480px;
+      line-height: 1.8;
+      margin-bottom: 40px;
+    }
+
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 12px 24px;
+      border-radius: 4px;
+      text-decoration: none;
+      transition: all 0.22s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-dark { background: var(--text); color: #fff; }
+    .btn-dark:hover { background: var(--green); }
+    .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-outline:hover { border-color: var(--green); color: var(--green); }
+
+    /* ─── SECTION SHARED ─────────────────────────── */
+    section {
+      padding: var(--section-pad) var(--h-pad);
+    }
+
+    .section-inner { max-width: 1280px; margin: 0 auto; }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 20px;
+    }
+    .section-label::before {
+      content: '';
+      width: 18px;
+      height: 1px;
+      background: var(--green);
+    }
+
+    /* ─── ABOUT ──────────────────────────────────── */
+    #about { background: var(--bg); border-top: 1px solid var(--border); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(40px, 5vw, 80px);
+      align-items: start;
+    }
+
+    .section-h2 {
+      font-family: var(--serif);
+      font-size: clamp(26px, 3vw, 38px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+
+    .body-text {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--text-mid);
+      line-height: 1.85;
+    }
+
+    .credential-cards { display: flex; flex-direction: column; gap: 10px; }
+
+    .credential-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 1.25rem 1.5rem;
+      background: #f5f8f5;
+      border-left: 4px solid var(--green);
+      border-top: 1px solid rgba(45,90,61,0.12);
+      border-right: 1px solid rgba(45,90,61,0.12);
+      border-bottom: 1px solid rgba(45,90,61,0.12);
+      border-radius: 2px;
+      transition: box-shadow 0.2s;
+    }
+    .credential-card:hover { box-shadow: 0 2px 16px rgba(45,90,61,0.1); }
+
+    .cred-title { font-size: 13.5px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+    .cred-sub { font-size: 12px; font-weight: 300; color: var(--text-muted); }
+
+    /* ─── WORK ───────────────────────────────────── */
+    #work { background: var(--bg-warm); border-top: 1px solid var(--border); }
+
+    .work-intro {
+      font-size: 13.5px;
+      font-weight: 300;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-bottom: 36px;
+      max-width: 560px;
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .project-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 26px;
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+    .project-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--green);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s cubic-bezier(.22,.68,0,1.2);
+    }
+    .project-card:hover { box-shadow: 0 8px 36px rgba(0,0,0,0.08); transform: translateY(-2px); }
+    .project-card:hover::after { transform: scaleX(1); }
+
+    .project-card.featured {
+      grid-column: 1 / -1;
+      background: rgba(45,90,61,0.07);
+      border-left: 3px solid var(--green);
+      border-color: rgba(45,90,61,0.18);
+    }
+    .project-card.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .project-tag {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .project-title {
+      font-family: var(--serif);
+      font-size: 21px;
+      line-height: 1.2;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .project-body {
+      font-size: 13.5px;
+      font-weight: 300;
+      color: var(--text-mid);
+      line-height: 1.75;
+      margin-bottom: 16px;
+    }
+
+    /* ─── SERVICES ───────────────────────────────── */
+    #services { background: var(--bg-dark); }
+
+    .services-h2 {
+      font-family: var(--serif);
+      font-size: clamp(26px, 3vw, 38px);
+      color: #f0ede4;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 44px;
+      max-width: 440px;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .service-card {
+      padding: 30px 26px;
+      background: var(--bg-dark);
+      transition: background 0.25s;
+    }
+    .service-card:hover { background: #222220; }
+
+    .service-num {
+      font-family: var(--serif);
+      font-size: 12px;
+      color: var(--green);
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .service-title {
+      font-family: var(--serif);
+      font-size: 19px;
+      color: #f0ede4;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .service-body {
+      font-size: 13.5px;
+      font-weight: 300;
+      color: rgba(240,237,228,0.58);
+      line-height: 1.75;
+    }
+
+    /* ─── TESTIMONIAL ────────────────────────────── */
+    #testimonial {
+      background: #f5ede0;
+      border-top: 1px solid rgba(196,119,58,0.12);
+      padding: 4rem var(--h-pad);
+    }
+
+    .testimonial-inner {
+      max-width: 740px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .quote-mark {
+      font-family: var(--serif);
+      font-size: 72px;
+      line-height: 0.7;
+      color: var(--amber);
+      opacity: 0.3;
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    .testimonial-quote {
+      font-family: var(--serif);
+      font-size: clamp(18px, 2.2vw, 26px);
+      font-style: italic;
+      line-height: 1.55;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      margin-bottom: 28px;
+      text-wrap: pretty;
+    }
+
+    .testimonial-attr {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ─── CONTACT ────────────────────────────────── */
+    #contact { background: var(--bg); border-top: 1px solid var(--border); }
+
+    .contact-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(40px, 5vw, 80px);
+    }
+
+    .contact-h2 {
+      font-family: var(--serif);
+      font-size: clamp(26px, 3vw, 44px);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .contact-body {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--text-mid);
+      line-height: 1.8;
+      margin-bottom: 32px;
+      max-width: 400px;
+    }
+
+    .contact-links { display: flex; flex-direction: column; gap: 9px; }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--text);
+      background: #fff;
+      transition: all 0.22s;
+    }
+    .contact-link:hover { border-color: var(--green); background: var(--green-light); color: var(--green); }
+
+    .cl-inner { display: flex; flex-direction: column; gap: 2px; }
+    .cl-label { font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+    .contact-link:hover .cl-label { color: rgba(45,90,61,0.55); }
+    .cl-value { font-size: 13.5px; }
+    .cl-arrow { font-size: 15px; transition: transform 0.22s; }
+    .contact-link:hover .cl-arrow { transform: translate(3px,-3px); }
+
+    .avail-card {
+      background: var(--green-light);
+      border: 1px solid rgba(45,90,61,0.18);
+      border-radius: 10px;
+      padding: 32px;
+      height: fit-content;
+    }
+
+    .avail-label {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avail-text {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--text-mid);
+      line-height: 1.8;
+    }
+
+    .avail-zones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 20px;
+    }
+
+    .zone-tag {
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 100px;
+      border: 1px solid rgba(45,90,61,0.22);
+      color: var(--green);
+      background: rgba(45,90,61,0.06);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      flex-shrink: 0;
+      position: relative;
+    }
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: var(--green);
+      opacity: 0.22;
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.22; }
+      50% { transform: scale(1.7); opacity: 0; }
+    }
+
+    /* ─── FOOTER ─────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px var(--h-pad);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+    }
+    .footer-name { font-family: var(--serif); font-size: 15px; }
+    .footer-right { font-size: 12.5px; color: var(--text-muted); }
+
+    /* ─── MOBILE ─────────────────────────────────── */
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .hero-inner { grid-template-columns: 1fr; gap: 40px; padding: 40px 0 56px; }
+      .about-grid, .work-grid, .contact-inner { grid-template-columns: 1fr; }
+      .project-card.featured { grid-column: 1; }
+      .services-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="navbar">
+    <a href="#hero" class="nav-logo">Matthew Beattie</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#contact" class="nav-cta">Get in touch</a></li>
+    </ul>
+    <button class="hamburger" aria-label="Menu" onclick="toggleMobileMenu()">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-inner">
+      <!-- Left -->
+      <div class="hero-left">
+        <div class="hero-eyebrow fade-up d1">AI Systems Builder</div>
+        <h1 class="hero-h1 fade-up d2">I build AI systems that remove <em>friction</em> and make businesses run <em>smoother.</em></h1>
+        <p class="hero-sub fade-up d3">Practical, sustainable automation — built from real implementation experience, not theory. I find where your business is stuck and build the systems that fix it.</p>
+        <div class="hero-actions fade-up d4">
+          <a href="#work" class="btn btn-dark">See my work</a>
+          <a href="#contact" class="btn btn-outline">Get in touch</a>
+        </div>
+      </div>
+      <!-- Right: Capability List -->
+      <div class="fade-up d5" style="display:flex; flex-direction:column; justify-content:center;">
+        <div class="hero-eyebrow" style="margin-bottom:28px;">What I build</div>
+        <ul style="list-style:none; margin:0; padding:0;">
+          <li style="display:flex; align-items:baseline; gap:12px; margin-bottom:18px;">
+            <span style="color:var(--green); font-size:1rem; flex-shrink:0;">—</span>
+            <span style="font-family:var(--serif); font-style:italic; font-size:1.25rem; line-height:1.3; color:var(--text);">AI Knowledge Systems</span>
+          </li>
+          <li style="display:flex; align-items:baseline; gap:12px; margin-bottom:18px;">
+            <span style="color:var(--green); font-size:1rem; flex-shrink:0;">—</span>
+            <span style="font-family:var(--serif); font-style:italic; font-size:1.25rem; line-height:1.3; color:var(--text);">Automated Data Pipelines</span>
+          </li>
+          <li style="display:flex; align-items:baseline; gap:12px; margin-bottom:18px;">
+            <span style="color:var(--green); font-size:1rem; flex-shrink:0;">—</span>
+            <span style="font-family:var(--serif); font-style:italic; font-size:1.25rem; line-height:1.3; color:var(--text);">Custom Internal Platforms</span>
+          </li>
+          <li style="display:flex; align-items:baseline; gap:12px; margin-bottom:18px;">
+            <span style="color:var(--green); font-size:1rem; flex-shrink:0;">—</span>
+            <span style="font-family:var(--serif); font-style:italic; font-size:1.25rem; line-height:1.3; color:var(--text);">Computer Vision Tools</span>
+          </li>
+          <li style="display:flex; align-items:baseline; gap:12px; margin-bottom:18px;">
+            <span style="color:var(--green); font-size:1rem; flex-shrink:0;">—</span>
+            <span style="font-family:var(--serif); font-style:italic; font-size:1.25rem; line-height:1.3; color:var(--text);">Workflow Automation</span>
+          </li>
+          <li style="display:flex; align-items:baseline; gap:12px;">
+            <span style="color:var(--green); font-size:1rem; flex-shrink:0;">—</span>
+            <span style="font-family:var(--serif); font-style:italic; font-size:1.25rem; line-height:1.3; color:var(--text);">AI Agent Systems</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="section-inner">
+      <span class="section-label fade-up">About</span>
+      <div class="about-grid">
+        <div>
+          <h2 class="section-h2 fade-up">The builder behind the systems.</h2>
+          <p class="body-text fade-up d1">I graduated cum laude in Data Engineering from Stellenbosch University in 2024 — but what sets me apart is that I went straight to work, from internships at highly regarded AI and tech companies to implementing real production systems inside a manufacturing company. Most people in AI either understand the theory without implementation experience, or they can wire tools together without understanding the architecture. I've built both sides.</p>
+          <br/>
+          <p class="body-text fade-up d2">I work daily with coding agents, workflow automation tools and APIs. I build things that get used — by real staff, in real workflows, solving real problems.</p>
+          <p class="fade-up d3" style="font-size:1.05rem; color:var(--text-mid); line-height:1.85; margin-top:1.25rem; font-weight:300;">What separates me from most people in this space is that I understand the business around the code, not just the code itself. I'm genuinely interested in marketing, sales, and how companies actually make money — which means the systems I build are shaped by commercial reality, not just technical possibility. I'm also an AI-native developer in practice — running parallel agents, managing complex workflows, and getting real leverage out of tools that most engineers are still figuring out.</p>
+        </div>
+        <div class="credential-cards fade-up d2" style="padding-top: 5rem;">
+          <div class="credential-card">
+            <div>
+              <div class="cred-title">BEng Data Engineering — Cum Laude</div>
+              <div class="cred-sub">Stellenbosch University · Graduated 2024</div>
+            </div>
+          </div>
+          <div class="credential-card">
+            <div>
+              <div class="cred-title">AI Implementation</div>
+              <div class="cred-sub">3 production systems built · Manufacturing</div>
+            </div>
+          </div>
+          <div class="credential-card">
+            <div>
+              <div class="cred-title">AI-Native Developer</div>
+              <div class="cred-sub">Running parallel agents, managing complex workflows, building with Claude Code daily — getting real leverage out of tools most engineers are still figuring out</div>
+            </div>
+          </div>
+          <div class="credential-card">
+            <div>
+              <div class="cred-title">Available for remote engagements</div>
+              <div class="cred-sub">Cape Town based · US, EU &amp; local clients welcome</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section id="work">
+    <div class="section-inner">
+      <span class="section-label fade-up">Selected Work</span>
+      <h2 class="section-h2 fade-up" style="max-width:560px;">Every project below is live and actively used inside a real business.</h2>
+      <p class="work-intro fade-up d1">Built from scratch, deployed into production, and used by real people every day.</p>
+      <div class="work-grid">
+        <div class="project-card featured fade-up d1">
+          <div style="font-size:10px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--green); margin-bottom:6px;">Featured Project</div>
+          <span class="project-tag">Knowledge Management · AI Search · Automation</span>
+          <div class="project-title">Institutional Memory System</div>
+          <p class="project-body" style="font-size:1rem;">Every meeting a team has contains valuable decisions, action items, and knowledge — and most of it disappears the moment the call ends. I built a system that automatically captures, processes, and stores everything said in meetings, then makes it searchable by anyone in the organisation using plain English questions. Instead of hunting through notes or asking colleagues to repeat themselves, staff get instant answers from everything the company has ever discussed. The knowledge that previously lived only in people's heads now belongs to the whole organisation.</p>
+        </div>
+        <div class="project-card fade-up d2">
+          <span class="project-tag">Data Engineering · Automation · E-commerce</span>
+          <div class="project-title">Product Management Platform</div>
+          <p class="project-body">This company had thousands of products scattered across servers with no descriptions, no structure, and no way to find or share them. I built the system from the ground up — starting with an automated pipeline that discovered, cleaned, and structured every product, then grew it into a full platform with a searchable catalogue, automated description generation, file package management, and direct sync to their online store. What started as a data problem became a complete internal product management tool used by the whole team daily.</p>
+        </div>
+        <div class="project-card fade-up d3">
+          <span class="project-tag">Computer Vision · AI Search · Client Facing</span>
+          <div class="project-title">Visual Product Search</div>
+          <p class="project-body">Searching for a specific product by typing keywords only works if you know what something is called. I built a visual search tool that lets clients find products by uploading a photo of what they're looking for. The system analyses the image, understands what it contains, and instantly surfaces the closest matching products from the catalogue. No typing, no guessing — just show it what you want and it finds it.</p>
+        </div>
+        <div class="project-card full-width fade-up d4">
+          <span class="project-tag">Internal Tooling · Custom Software · Operations</span>
+          <div class="project-title">Custom Internal Platform</div>
+          <p class="project-body">Most companies settle for off-the-shelf software that almost fits their needs — paying for features they never use while missing the specific workflows that would actually help them. I built a fully custom internal platform from scratch, designed entirely around how this company actually works. It manages the complete pipeline from job creation through to delivery — tracking every unit, storing all associated files, managing packages, and giving the team a single place to find, browse, and share anything across the entire catalogue. No unnecessary features, no workarounds, no monthly software fees for something that was never quite right. Built for them specifically, owned by them completely.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="section-inner">
+      <span class="section-label fade-up" style="color:rgba(240,237,228,0.45);">What I do</span>
+      <h2 class="services-h2 fade-up">Practical AI, built for the way you actually work.</h2>
+      <div class="services-grid">
+        <div class="service-card fade-up d1">
+          <span class="service-num">01</span>
+          <div class="service-title">Data Discovery</div>
+          <p class="service-body">Finding and mining useful data across old legacy systems. Turning scattered company files into a centralised, structured store that actually means something.</p>
+        </div>
+        <div class="service-card fade-up d2">
+          <span class="service-num">02</span>
+          <div class="service-title">Automated Workflows</div>
+          <p class="service-body">End-to-end workflow automation that removes repetitive manual work — from data ingestion through to final output, with no human intervention required at each step.</p>
+        </div>
+        <div class="service-card fade-up d3">
+          <span class="service-num">03</span>
+          <div class="service-title">Custom Built Apps</div>
+          <p class="service-body">Moving away from expensive third-party software with features you never use. Built by listening to your exact pain points and catered to your direct needs.</p>
+        </div>
+        <div class="service-card fade-up d1">
+          <span class="service-num">04</span>
+          <div class="service-title">AI Knowledge Bases</div>
+          <p class="service-body">A company-wide intelligence layer that ingests your meetings, emails, SOPs, and data — enabling fast discovery for staff, onboarding, and clients.</p>
+        </div>
+        <div class="service-card fade-up d2">
+          <span class="service-num">05</span>
+          <div class="service-title">AI Agent Systems</div>
+          <p class="service-body">Multi-step autonomous agents that complete entire workflows without human intervention. From research to execution to reporting.</p>
+        </div>
+        <div class="service-card fade-up d3">
+          <span class="service-num">06</span>
+          <div class="service-title">Consulting &amp; Implementation</div>
+          <p class="service-body">Not advice on a slide deck. Hands-on implementation inside your actual systems, with a handover your team can maintain.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIAL -->
+  <section id="testimonial">
+    <div class="testimonial-inner">
+      <span class="quote-mark fade-up">"</span>
+      <blockquote class="testimonial-quote fade-up d1">"I can't help but feel both excited and privileged to watch this story unfold in real time. The response has been disbelief — it literally removes that ever-present pain area leading up to immovable deadlines."</blockquote>
+      <p class="testimonial-attr fade-up d2">— CEO, on a production system built with Matthew Beattie</p>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="section-inner">
+      <div class="contact-inner">
+        <div>
+          <span class="section-label fade-up">Contact</span>
+          <h2 class="contact-h2 fade-up d1">Let's work together.</h2>
+          <p class="contact-body fade-up d2">Whether you're a business looking to remove friction from your operations, or a company seeking hands-on AI implementation — I'd love to hear what you're working on.</p>
+          <div class="contact-links fade-up d3">
+            <a href="mailto:matthewxanita@gmail.com" class="contact-link">
+              <div class="cl-inner">
+                <span class="cl-label">Email</span>
+                <span class="cl-value">matthewxanita@gmail.com</span>
+              </div>
+              <span class="cl-arrow">↗</span>
+            </a>
+            <a href="https://www.linkedin.com/in/matthew-beattie-a78963218/" target="_blank" class="contact-link">
+              <div class="cl-inner">
+                <span class="cl-label">LinkedIn</span>
+                <span class="cl-value">linkedin.com/in/matthew-beattie</span>
+              </div>
+              <span class="cl-arrow">↗</span>
+            </a>
+            <div class="contact-link" style="cursor:default;">
+              <div class="cl-inner">
+                <span class="cl-label">Available for</span>
+                <span class="cl-value">Open to remote consulting engagements</span>
+              </div>
+              <span class="cl-arrow">↗</span>
+            </div>
+          </div>
+        </div>
+        <div class="avail-card fade-up d2">
+          <div class="avail-label">
+            <span class="pulse-dot"></span>
+            Currently available
+          </div>
+          <p class="avail-text">Currently available for remote consulting engagements internationally. Based in Cape Town, working across US, EU and local time zones.</p>
+          <div class="avail-zones">
+            <span class="zone-tag">Cape Town, ZA</span>
+            <span class="zone-tag">US time zones</span>
+            <span class="zone-tag">EU time zones</span>
+            <span class="zone-tag">Remote-first</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-name">Matthew Beattie</span>
+    <span class="footer-right">Built with Claude · Cape Town, South Africa</span>
+  </footer>
+
+  <script>
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 20);
+      const sections = ['hero','about','work','services','contact'];
+      let current = 'hero';
+      sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && window.scrollY >= el.offsetTop - 100) current = id;
+      });
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    });
+
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1, rootMargin: '0px 0px -36px 0px' });
+    document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+    function toggleMobileMenu() {
+      const links = document.querySelector('.nav-links');
+      const open = links.style.display === 'flex';
+      if (open) {
+        links.removeAttribute('style');
+      } else {
+        Object.assign(links.style, {
+          display: 'flex', flexDirection: 'column',
+          position: 'fixed', top: '62px', left: '0', right: '0',
+          background: 'rgba(250,249,246,0.97)',
+          padding: '20px var(--h-pad) 28px',
+          borderBottom: '1px solid rgba(26,26,22,0.10)',
+          gap: '18px'
+        });
+      }
+    }
+  </script>
+</body>
+</html>
